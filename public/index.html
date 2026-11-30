@@ -278,7 +278,7 @@ drop.addEventListener('dragleave', ()=>drop.classList.remove('drag'));
 drop.addEventListener('drop', e=>{ e.preventDefault(); drop.classList.remove('drag'); pick(e.dataTransfer.files[0]); });
 
 slider.addEventListener('input', ()=>{
-  beforeImg.style.clipPath = 'inset(0 '+(100-slider.value)+'% 0 0)';
+  beforeImg.style.clipPath = 'inset(0 '+slider.value+'% 0 0)';
 });
 beforeImg.style.clipPath = 'inset(0 50% 0 0)';
 
