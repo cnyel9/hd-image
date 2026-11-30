@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HD Image</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#101210;
+  --surface:#181b18;
+  --surface-2:#20241f;
+  --line:#333833;
+  --text:#f2f4ee;
+  --muted:#a9b0a2;
+  --accent:#c8f04b;
+  --on-accent:#14160f;
+  --danger:#ff8a75;
+  --shadow:rgba(0,0,0,.45);
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-display:"Poppins","Segoe UI",Arial,sans-serif;
+  --mono:Consolas,"SF Mono",Menlo,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px 64px}
+.layout{display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch}
+.panel-result{display:flex;flex-direction:column}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:var(--radius);padding:38px 20px;text-align:center;color:var(--muted);background:var(--surface-2)}
+.empty strong{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+.empty p{margin:0;font-size:14px;max-width:34em}
+@media (min-width:561px) and (max-width:919px){
+  .wrap{max-width:720px}
+  .drop{padding:38px 24px}
+  .tool{padding:24px}
+}
+@media (min-width:920px){
+  .wrap{max-width:1180px}
+  .layout{grid-template-columns:400px minmax(0,1fr);gap:22px}
+  .panel-control{position:sticky;top:18px}
+  .result{margin-top:0}
+  .drop{padding:40px 22px}
+}
+@media (min-width:1400px){
+  .wrap{max-width:1280px}
+  .layout{grid-template-columns:440px minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px 40px}
+  header{padding:16px 0 4px}
+  h1{margin:18px 0 16px}
+  .stats{flex-direction:column}
+  .statarrow{transform:rotate(90deg)}
+  .row{gap:10px}
+  .btn{width:100%;text-align:center}
+  .seg{width:100%}
+  .seg button{flex:1}
+  .tool{padding:16px}
+  .drop{padding:24px 14px}
+  .drop strong{font-size:16px}
+  .compare .tag{font-size:11px;padding:3px 8px}
+  .statdim{font-size:19px}
+  .fileinfo img{width:52px;height:52px}
+}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 0 8px}
+.brand{font-weight:700;font-size:19px;letter-spacing:.2px;font-family:var(--font-display)}
+.brand span{color:var(--accent)}
+.credit{color:var(--muted);font-size:13px}
+h1{font-family:var(--font-display);font-size:clamp(28px,4.6vw,52px);line-height:1.12;margin:26px 0 18px;font-weight:800;max-width:16em}
+.lede{color:var(--muted);font-size:17px;margin:0 0 26px;max-width:34em}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.drop{border:2px dashed var(--line);border-radius:var(--radius);padding:30px 18px;text-align:center;cursor:pointer;background:var(--surface-2)}
+.drop:focus-visible,.btn:focus-visible,.seg button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.drop.drag{border-color:var(--accent)}
+.drop strong{display:block;font-size:18px;margin-bottom:4px}
+.drop p{margin:0;color:var(--muted);font-size:14px}
+.fileinfo{display:none;margin-top:16px;align-items:center;gap:14px}
+.fileinfo img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.fileinfo .meta{min-width:0}
+.fileinfo .name{font-weight:600;word-break:break-all}
+.fileinfo .dim{color:var(--muted);font-size:13px;font-family:var(--mono)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:20px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{appearance:none;border:0;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:700;padding:10px 22px;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.btn{appearance:none;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;padding:12px 28px;cursor:pointer;transition:transform .15s ease,opacity .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:wait;transform:none}
+.btn.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+.status{display:none;margin-top:18px;color:var(--muted);font-size:15px}
+.status .bar{height:6px;background:var(--surface-2);border-radius:99px;margin-top:10px;overflow:hidden}
+.status .bar i{display:block;height:100%;width:38%;background:var(--accent);border-radius:99px;animation:slide 1.2s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(-30%)}to{transform:translateX(190%)}}
+.error{display:none;margin-top:18px;color:var(--danger);font-size:15px}
+.result{display:none;margin-top:26px}
+.result h2{font-size:21px;margin:0 0 12px}
+.stats{display:flex;align-items:stretch;gap:12px;margin-bottom:12px}
+.stat{flex:1;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.statlabel{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.statdim{font-size:22px;font-weight:800;font-family:var(--mono)}
+.statfile{color:var(--muted);font-size:13px;font-family:var(--mono);margin-top:2px}
+.statafter-wrap .statdim{color:var(--accent)}
+.statarrow{align-self:center;font-size:24px;color:var(--accent);font-weight:800}
+.note{color:var(--muted);font-size:14px;margin:0 0 16px}
+.compare{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--surface-2);box-shadow:0 18px 40px var(--shadow);margin:0 auto;max-width:100%}
+.compare img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.compare .before{position:absolute;inset:0}
+.compare .tag{position:absolute;top:10px;font-size:12px;font-weight:700;background:var(--bg);color:var(--text);padding:4px 10px;border-radius:99px;opacity:.88}
+.compare .tag.l{left:10px}
+.compare .tag.r{right:10px}
+input[type=range]{width:100%;margin:14px 0 4px;accent-color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;text-align:center}
+footer{margin-top:34px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion: reduce){
+  .status .bar i{animation:none}
+  .btn,.seg button{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">HD Image<span>.</span></div>
+  </header>
+
+  <h1>Upscale Gambar</h1>
+
+  <div class="layout">
+  <section class="tool panel-control" aria-label="Alat upscale gambar">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih gambar untuk di-upscale">
+      <strong>Tarik gambar ke sini, atau klik untuk memilih</strong>
+      <p>JPG, PNG, WebP, atau GIF, maksimal 4 MB</p>
+    </div>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+
+    <div class="fileinfo" id="fileinfo">
+      <img id="thumb" alt="Pratinjau gambar asli">
+      <div class="meta">
+        <div class="name" id="fname"></div>
+        <div class="dim" id="fdim"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="seg" role="group" aria-label="Pilih faktor upscale">
+        <button type="button" id="m2" class="on">2x</button>
+        <button type="button" id="m4">4x</button>
+      </div>
+      <button type="button" class="btn" id="go" disabled>Upscale sekarang</button>
+    </div>
+
+    <div class="status" id="status">
+      <span id="statustext">Sedang memproses...</span>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="error" id="error"></div>
+  </section>
+
+  <section class="tool panel-result" aria-label="Hasil upscale">
+    <div class="empty" id="empty">
+      <strong>Hasilnya muncul di sini</strong>
+      <p>Hasil upscale akan tampil di sini.</p>
+    </div>
+    <div class="result" id="result">
+      <h2>Hasilnya</h2>
+      <div class="stats">
+        <div class="stat">
+          <div class="statlabel">Sebelum</div>
+          <div class="statdim" id="statbefore">-</div>
+          <div class="statfile" id="statbeforefile">-</div>
+        </div>
+        <div class="statarrow">&rarr;</div>
+        <div class="stat statafter-wrap">
+          <div class="statlabel">Sesudah</div>
+          <div class="statdim" id="statafter">-</div>
+          <div class="statfile" id="statafterfile">-</div>
+        </div>
+      </div>
+      <p class="note" id="resultnote"></p>
+      <div class="compare" id="compare">
+        <img id="after" alt="Gambar sesudah di-upscale">
+        <img class="before" id="before" alt="Gambar sebelum di-upscale">
+        <span class="tag l" id="tagbefore">Sebelum</span>
+        <span class="tag r" id="tagafter">Sesudah</span>
+      </div>
+      <input type="range" id="slider" min="0" max="100" value="50" aria-label="Geser perbandingan sebelum dan sesudah">
+      <div class="hint">Geser untuk membandingkan sebelum dan sesudah</div>
+      <div class="row">
+        <a id="download" href="#" download><button type="button" class="btn">Unduh hasil</button></a>
+        <button type="button" class="btn ghost" id="again">Upscale gambar lain</button>
+      </div>
+      <p class="hint" style="text-align:left">Hasil langsung dari pemroses, unduh sekarang ya.</p>
+    </div>
+  </section>
+  </div>
+
+</div>
+
+<script>
+const drop = document.getElementById('drop');
+const fileInput = document.getElementById('file');
+const fileinfo = document.getElementById('fileinfo');
+const thumb = document.getElementById('thumb');
+const fname = document.getElementById('fname');
+const fdim = document.getElementById('fdim');
+const goBtn = document.getElementById('go');
+const statusBox = document.getElementById('status');
+const statusText = document.getElementById('statustext');
+const errorBox = document.getElementById('error');
+const resultBox = document.getElementById('result');
+const emptyBox = document.getElementById('empty');
+const beforeImg = document.getElementById('before');
+const afterImg = document.getElementById('after');
+const statBefore = document.getElementById('statbefore');
+const statBeforeFile = document.getElementById('statbeforefile');
+const statAfter = document.getElementById('statafter');
+const statAfterFile = document.getElementById('statafterfile');
+const resultNote = document.getElementById('resultnote');
+const tagBefore = document.getElementById('tagbefore');
+const tagAfter = document.getElementById('tagafter');
+let origW = 0, origH = 0, origSize = 0;
+let lastAw = 0, lastAh = 0;
+function fitCompare(){
+  if(!lastAw || !lastAh) return;
+  const box = document.getElementById('compare');
+  const panelW = box.parentElement.clientWidth;
+  const maxH = Math.round(window.innerHeight * 0.74);
+  const scale = Math.min(panelW / lastAw, maxH / lastAh);
+  box.style.width = Math.max(200, Math.round(lastAw * scale)) + 'px';
+  box.style.height = Math.round(lastAh * scale) + 'px';
+  const sl = document.getElementById('slider');
+  sl.style.width = box.style.width;
+  sl.style.marginLeft = 'auto';
+  sl.style.marginRight = 'auto';
+  sl.style.display = 'block';
+}
+window.addEventListener('resize', fitCompare);
+const slider = document.getElementById('slider');
+const downloadLink = document.getElementById('download');
+let chosen = null;
+let multiplier = 2;
+let timerInt = null;
+let processing = false;
+
+function fmtBytes(n){ if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1)+' KB'; return (n/1048576).toFixed(2)+' MB'; }
+function setMult(m){
+  multiplier = m;
+  document.getElementById('m2').classList.toggle('on', m===2);
+  document.getElementById('m4').classList.toggle('on', m===4);
+}
+document.getElementById('m2').addEventListener('click', ()=>setMult(2));
+document.getElementById('m4').addEventListener('click', ()=>setMult(4));
+
+function pick(file){
+  if(!file) return;
+  chosen = file;
+  errorBox.style.display = 'none';
+  resultBox.style.display = 'none';
+  const url = URL.createObjectURL(file);
+  thumb.src = url;
+  beforeImg.src = url;
+  fname.textContent = file.name;
+  const img = new Image();
+  img.onload = ()=>{ origW = img.naturalWidth; origH = img.naturalHeight; origSize = file.size; fdim.textContent = origW+' x '+origH+' px, '+fmtBytes(file.size); };
+  img.src = url;
+  fileinfo.style.display = 'flex';
+  goBtn.disabled = false;
+}
+drop.addEventListener('click', ()=>fileInput.click());
+drop.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInput.click(); }});
+fileInput.addEventListener('change', ()=>pick(fileInput.files[0]));
+drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('drag'); });
+drop.addEventListener('dragleave', ()=>drop.classList.remove('drag'));
+drop.addEventListener('drop', e=>{ e.preventDefault(); drop.classList.remove('drag'); pick(e.dataTransfer.files[0]); });
+
+slider.addEventListener('input', ()=>{
+  beforeImg.style.clipPath = 'inset(0 '+(100-slider.value)+'% 0 0)';
+});
+beforeImg.style.clipPath = 'inset(0 50% 0 0)';
+
+goBtn.addEventListener('click', async ()=>{
+  if(!chosen || processing) return;
+  processing = true;
+  goBtn.disabled = true;
+  errorBox.style.display = 'none';
+  resultBox.style.display = 'none';
+  statusBox.style.display = 'block';
+  const t0 = Date.now();
+  statusText.textContent = 'Sedang memproses di server pemroses, biasanya 1 sampai 2 menit... 0 dtk';
+  timerInt = setInterval(()=>{ statusText.textContent = 'Sedang memproses di server pemroses, biasanya 1 sampai 2 menit... '+Math.round((Date.now()-t0)/1000)+' dtk'; }, 1000);
+  try{
+    const fd = new FormData();
+    fd.append('file', chosen);
+    fd.append('multiplier', String(multiplier));
+    const res = await fetch('/api/upscale', { method:'POST', body: fd });
+    if(!res.ok) { let msg = 'Upscale gagal'; try { const d = await res.json(); msg = d.error || msg; } catch {} throw new Error(msg); }
+    const blob = await res.blob();
+    const data = { inputBytes: Number(res.headers.get('x-input-bytes') || chosen.size), outputBytes: blob.size, multiplier: Number(res.headers.get('x-multiplier') || multiplier), filename: res.headers.get('x-filename') || 'hasil_upscaled.png' };
+    const objUrl = URL.createObjectURL(blob);
+    afterImg.src = objUrl;
+    downloadLink.href = objUrl;
+    downloadLink.setAttribute('download', data.filename);
+    const probe = new Image();
+    probe.onload = ()=>{
+      const aw = probe.naturalWidth, ah = probe.naturalHeight;
+      lastAw = aw; lastAh = ah; fitCompare();
+      statBefore.textContent = origW+' x '+origH+' px';
+      statBeforeFile.textContent = fmtBytes(data.inputBytes);
+      statAfter.textContent = aw+' x '+ah+' px';
+      statAfterFile.textContent = fmtBytes(data.outputBytes);
+      tagBefore.textContent = 'Sebelum, '+origW+' x '+origH;
+      tagAfter.textContent = 'Sesudah, '+aw+' x '+ah;
+      let note = 'Resolusi naik '+data.multiplier+'x. Di pratinjau atas, dua gambar ditampilkan sama besar di layar, jadi bedanya memang tidak kelihatan dari tampilan, bedanya ada di angka resolusi file ini.';
+      if (data.outputBytes < data.inputBytes) {
+        note += ' Ukuran file hasil lebih kecil dari asli itu wajar, gambarnya dikode ulang oleh pemroses walau resolusinya naik.';
+      }
+      resultNote.textContent = note;
+    };
+    probe.src = objUrl;
+    emptyBox.style.display = 'none';
+    resultBox.style.display = 'block';
+  }catch(err){
+    errorBox.textContent = err.message;
+    errorBox.style.display = 'block';
+  }finally{
+    clearInterval(timerInt);
+    statusBox.style.display = 'none';
+    goBtn.disabled = false;
+    processing = false;
+  }
+});
+document.addEventListener('paste', e=>{
+  const items = (e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData) || {}).items;
+  if(!items) return;
+  for(const item of items){
+    if(item.type && item.type.startsWith('image/')){
+      const f = item.getAsFile();
+      if(f){
+        e.preventDefault();
+        pick(new File([f], f.name && f.name !== 'image.png' ? f.name : 'tempelan.png', { type: f.type }));
+        setTimeout(()=>{ if(!processing && chosen && !goBtn.disabled) goBtn.click(); }, 400);
+      }
+      break;
+    }
+  }
+});
+document.getElementById('again').addEventListener('click', ()=>{
+  resultBox.style.display = 'none';
+  emptyBox.style.display = 'block';
+  fileinfo.style.display = 'none';
+  chosen = null;
+  goBtn.disabled = true;
+  fileInput.value = '';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>
