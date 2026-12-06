@@ -159,9 +159,9 @@ footer{margin-top:34px;color:var(--muted);font-size:13px}
   <section class="tool panel-control" aria-label="Alat upscale gambar">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih gambar untuk di-upscale">
       <strong>Tarik gambar ke sini, atau klik untuk memilih</strong>
-      <p>JPG atau PNG, maksimal 6 MB</p>
+      <p>JPG atau PNG, maksimal 6 MB, format lain otomatis dikonversi ke JPG</p>
     </div>
-    <input type="file" id="file" accept="image/png,image/jpeg" hidden>
+    <input type="file" id="file" accept="image/*" hidden>
 
     <div class="fileinfo" id="fileinfo">
       <img id="thumb" alt="Pratinjau gambar asli">
@@ -290,10 +290,49 @@ function setMult(m){
 document.getElementById('m2').addEventListener('click', ()=>setMult(2));
 document.getElementById('m4').addEventListener('click', ()=>setMult(4));
 
+function warnFormat(){
+  errorBox.textContent = 'Format ini tidak didukung. Situs ini hanya support file JPG/JPEG dan PNG.';
+  errorBox.style.display = 'block';
+}
+async function decodeImage(file){
+  if(window.createImageBitmap){
+    try { return await createImageBitmap(file); } catch(e) { /* lanjut ke cara img */ }
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  await new Promise((res, rej)=>{ img.onload = res; img.onerror = rej; img.src = url; });
+  img._u = url;
+  return img;
+}
+async function convertThenPick(file){
+  try {
+    const src = await decodeImage(file);
+    const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(src, 0, 0);
+    if(src._u) URL.revokeObjectURL(src._u);
+    if(src.close) src.close();
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+    if(!blob) { warnFormat(); return; }
+    const base = (file.name || 'gambar').replace(/\.[^.]+$/, '');
+    acceptFile(new File([blob], base + '.jpg', { type: 'image/jpeg' }));
+  } catch(e) { warnFormat(); }
+}
 function pick(file){
   if(!file) return;
-  const okType = file.type === 'image/jpeg' || file.type === 'image/png' || /\.(jpe?g|png)$/i.test(file.name || '');
-  if(!okType) { errorBox.textContent = 'Format ini tidak didukung pemrosesnya. Pakai gambar JPG atau PNG ya.'; errorBox.style.display = 'block'; return; }
+  const name = file.name || '';
+  const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+  const isJpgPng = file.type === 'image/jpeg' || file.type === 'image/png' || ['jpg', 'jpeg', 'png'].includes(ext);
+  if(isJpgPng) { acceptFile(file); return; }
+  const isGifSvg = file.type === 'image/gif' || file.type === 'image/svg+xml' || ['gif', 'svg'].includes(ext);
+  const maybeConvert = !isGifSvg && (file.type.startsWith('image/') || ['webp', 'bmp', 'avif', 'ico', 'jfif'].includes(ext));
+  if(maybeConvert) { convertThenPick(file); return; }
+  warnFormat();
+}
+function acceptFile(file){
   chosen = file;
   errorBox.style.display = 'none';
   resultBox.style.display = 'none';
