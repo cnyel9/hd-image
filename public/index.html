@@ -159,9 +159,9 @@ footer{margin-top:34px;color:var(--muted);font-size:13px}
   <section class="tool panel-control" aria-label="Alat upscale gambar">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih gambar untuk di-upscale">
       <strong>Tarik gambar ke sini, atau klik untuk memilih</strong>
-      <p>JPG, PNG, WebP, atau GIF, maksimal 6 MB</p>
+      <p>JPG atau PNG, maksimal 6 MB</p>
     </div>
-    <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    <input type="file" id="file" accept="image/png,image/jpeg" hidden>
 
     <div class="fileinfo" id="fileinfo">
       <img id="thumb" alt="Pratinjau gambar asli">
@@ -292,6 +292,8 @@ document.getElementById('m4').addEventListener('click', ()=>setMult(4));
 
 function pick(file){
   if(!file) return;
+  const okType = file.type === 'image/jpeg' || file.type === 'image/png' || /\.(jpe?g|png)$/i.test(file.name || '');
+  if(!okType) { errorBox.textContent = 'Format ini tidak didukung pemrosesnya. Pakai gambar JPG atau PNG ya.'; errorBox.style.display = 'block'; return; }
   chosen = file;
   errorBox.style.display = 'none';
   resultBox.style.display = 'none';
