@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HD Image.</title>
+  <title>LevHD.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -779,7 +779,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <h1 class="brand">HD Image<span>.</span></h1>
+      <h1 class="brand">LevHD<span>.</span></h1>
     </div>
   </header>
 
@@ -823,7 +823,7 @@
       <div id="error" role="alert"></div>
     </section>
 
-    <section class="stage-panel" aria-label="Area hasil">
+    <section class="stage-panel" id="stage" aria-label="Area hasil" style="display:none">
       <div id="empty">
         <div class="empty-frame" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -895,6 +895,7 @@ const statusText = document.getElementById('statustext');
 const errorBox = document.getElementById('error');
 const resultBox = document.getElementById('result');
 const emptyBox = document.getElementById('empty');
+const stagePanel = document.getElementById('stage');
 const beforeImg = document.getElementById('before');
 const afterImg = document.getElementById('after');
 const statBefore = document.getElementById('statbefore');
@@ -997,7 +998,8 @@ function acceptFile(file){
   chosen = file;
   errorBox.style.display = 'none';
   resultBox.style.display = 'none';
-  emptyBox.style.display = 'flex';
+  emptyBox.style.display = 'none';
+  stagePanel.style.display = 'none';
   if(pasteAutoGo) { pasteAutoGo = false; setTimeout(()=>{ if(!processing && chosen && !goBtn.disabled) goBtn.click(); }, 60); }
   const url = URL.createObjectURL(file);
   thumb.src = url;
@@ -1100,6 +1102,7 @@ async function saveLast(afterBlob, data){
   goBtn.disabled = false;
   emptyBox.style.display = 'none';
   resultBox.style.display = 'block';
+  stagePanel.style.display = 'flex';
   fitCompare();
 })();
 
@@ -1178,6 +1181,7 @@ goBtn.addEventListener('click', async ()=>{
   goBtn.disabled = true;
   errorBox.style.display = 'none';
   resultBox.style.display = 'none';
+  stagePanel.style.display = 'none';
   statusBox.style.display = 'block';
   const t0 = Date.now();
   statusText.textContent = 'Sedang memproses di server pemroses, biasanya 1 sampai 2 menit... 0 dtk';
@@ -1239,11 +1243,12 @@ goBtn.addEventListener('click', async ()=>{
     probe.src = resultObjUrl;
     emptyBox.style.display = 'none';
     resultBox.style.display = 'block';
+    stagePanel.style.display = 'flex';
     if(window.innerWidth < 960) resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }catch(err){
     errorBox.textContent = err.message;
     errorBox.style.display = 'block';
-    emptyBox.style.display = 'flex';
+    emptyBox.style.display = 'none';
   }finally{
     clearInterval(timerInt);
     statusBox.style.display = 'none';
@@ -1271,7 +1276,8 @@ document.getElementById('again').addEventListener('click', ()=>{
   errorBox.style.display = 'none';
   errorBox.textContent = '';
   resultBox.style.display = 'none';
-  emptyBox.style.display = 'flex';
+  emptyBox.style.display = 'none';
+  stagePanel.style.display = 'none';
   fileinfo.style.display = 'none';
   chosen = null;
   goBtn.disabled = true;
